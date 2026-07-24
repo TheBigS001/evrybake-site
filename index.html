@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvryBake — Build Your Cake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --oat: #F1E6D2;
+    --oat-deep: #E8D8BC;
+    --paper: #FFFDF7;
+    --cocoa: #2E1D14;
+    --cocoa-soft: #6B5340;
+    --honey: #BE7F26;
+    --honey-deep: #93611C;
+    --sage: #6E7F55;
+    --sage-deep: #4F5C3D;
+    --berry: #963A3E;
+    --berry-deep: #732A2D;
+    --line: rgba(46,29,20,0.16);
+    --line-strong: rgba(46,29,20,0.85);
+    --shadow: 0 18px 40px -20px rgba(46,29,20,0.35);
+    --radius-soft: 22px;
+    --dur: .3s;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--oat);
+    color: var(--cocoa);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--honey); color: var(--paper); }
+
+  .site-header{
+    background: var(--cocoa);
+    color: var(--oat);
+    padding: 22px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-mark{ width:44px; height:44px; flex-shrink:0; }
+  .brand-text h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style: italic;
+    font-size: 1.65rem;
+    margin:0;
+    letter-spacing: .01em;
+    color: var(--paper);
+  }
+  .brand-text p{
+    margin: 2px 0 0;
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #D8B77E;
+  }
+  .header-note{
+    font-size: .82rem;
+    color: rgba(241,230,210,0.75);
+    max-width: 300px;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .intro{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 44px 28px 8px;
+  }
+  .intro h2{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3vw, 2.35rem);
+    margin: 0 0 10px;
+    max-width: 20ch;
+    line-height:1.15;
+  }
+  .intro p{
+    font-size: 1rem;
+    color: var(--cocoa-soft);
+    max-width: 58ch;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .app{
+    max-width: 1180px;
+    margin: 32px auto 80px;
+    padding: 0 28px;
+    display:grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 28px;
+    align-items:start;
+  }
+  @media (max-width: 880px){
+    .app{ grid-template-columns: 1fr; }
+    .header-note{ display:none; }
+  }
+
+  /* ---------- Customizer panel ---------- */
+  .panel{
+    background: var(--paper);
+    border-radius: var(--radius-soft);
+    box-shadow: var(--shadow);
+    padding: 26px 26px 30px;
+  }
+
+  .cake-select-row{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 18px;
+  }
+  .nav-btn{
+    width:40px; height:40px; border-radius:50%;
+    border: 1px solid var(--line);
+    background: var(--oat);
+    color: var(--cocoa);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: background var(--dur), transform var(--dur), border-color var(--dur);
+    flex-shrink:0;
+  }
+  .nav-btn:hover{ background: var(--honey); color: var(--paper); border-color: var(--honey); }
+  .nav-btn:active{ transform: scale(.93); }
+  .nav-btn:focus-visible, select:focus-visible, button:focus-visible, .info-dot:focus-visible{
+    outline: 3px solid var(--sage);
+    outline-offset: 2px;
+  }
+  .nav-btn svg{ width:16px; height:16px; }
+
+  .cake-dropdown{
+    flex:1;
+    position:relative;
+  }
+  select{
+    width:100%;
+    appearance:none;
+    -webkit-appearance:none;
+    background: var(--oat);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 40px 11px 16px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size: .98rem;
+    color: var(--cocoa);
+    cursor:pointer;
+  }
+  .cake-dropdown::after{
+    content:"";
+    position:absolute;
+    right:16px; top:50%;
+    width:9px; height:9px;
+    border-right:2px solid var(--cocoa-soft);
+    border-bottom:2px solid var(--cocoa-soft);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events:none;
+  }
+
+  .cake-stage-wrap{
+    background: var(--oat);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 22px;
+    overflow:hidden;
+  }
+  .cake-stage{
+    aspect-ratio: 4 / 3.1;
+    display:flex; align-items:center; justify-content:center;
+    transition: opacity var(--dur) ease, transform var(--dur) ease;
+  }
+  .cake-stage svg{ width:100%; height:100%; }
+
+  .field{ margin-bottom: 20px; }
+  .field-top{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:8px;
+  }
+  .field-top label{
+    font-size:.82rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.06em;
+    color: var(--cocoa-soft);
+  }
+  .field-top output{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size: .92rem;
+    color: var(--cocoa);
+  }
+
+  input[type="range"]{
+    -webkit-appearance:none;
+    width:100%;
+    height:8px;
+    border-radius:6px;
+    background: var(--line);
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:22px; height:22px;
+    border-radius:50%;
+    background: var(--honey);
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 1.5px var(--honey-deep);
+    cursor:pointer;
+    transition: transform .15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover{ transform: scale(1.12); }
+  input[type="range"]::-moz-range-thumb{
+    width:18px; height:18px; border-radius:50%;
+    background: var(--honey); border: 3px solid var(--paper);
+    box-shadow: 0 0 0 1.5px var(--honey-deep);
+    cursor:pointer;
+  }
+  #sugarSlider::-webkit-slider-thumb{ background: var(--honey); box-shadow:0 0 0 1.5px var(--honey-deep);}
+  #fatSlider::-webkit-slider-thumb{ background: var(--berry); box-shadow:0 0 0 1.5px var(--berry-deep);}
+  #proteinSlider::-webkit-slider-thumb{ background: var(--sage); box-shadow:0 0 0 1.5px var(--sage-deep);}
+
+  .size-block{ margin-top: 26px; }
+  .size-head{
+    display:flex; align-items:center; gap:7px;
+    margin-bottom:12px;
+  }
+  .size-head span{
+    font-size:.82rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.06em;
+    color: var(--cocoa-soft);
+  }
+  .size-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:8px;
+  }
+  .size-btn{
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align:center;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+    transition: background var(--dur), color var(--dur), border-color var(--dur);
+  }
+  .size-btn .s-label{ display:block; font-weight:700; font-size:.86rem; }
+  .size-btn .s-sub{ display:block; font-size:.68rem; color: var(--cocoa-soft); margin-top:2px; }
+  .size-btn.active{ background: var(--cocoa); border-color: var(--cocoa); }
+  .size-btn.active .s-label, .size-btn.active .s-sub{ color: var(--oat); }
+  .size-btn.active .s-sub{ color:#D8B77E; }
+  .size-btn:hover:not(.active){ border-color: var(--honey); }
+
+  .info-dot{
+    width:19px; height:19px;
+    border-radius:50%;
+    border: 1.5px solid var(--cocoa-soft);
+    color: var(--cocoa-soft);
+    background:transparent;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.68rem;
+    font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition: background var(--dur), color var(--dur);
+  }
+  .info-dot:hover{ background: var(--cocoa-soft); color: var(--oat); }
+
+  /* ---------- Transparency label panel ---------- */
+  .label-panel{
+    background: var(--paper);
+    border: 2.5px solid var(--cocoa);
+    border-radius: 6px;
+    padding: 0;
+    overflow:hidden;
+    box-shadow: var(--shadow);
+  }
+  .label-band{
+    background: var(--cocoa);
+    color: var(--oat);
+    padding: 16px 22px;
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  .label-band h3{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.18rem;
+    margin:0;
+  }
+  .label-band span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.68rem;
+    letter-spacing:.08em;
+    color:#D8B77E;
+    text-transform:uppercase;
+  }
+
+  .label-body{ padding: 20px 22px 24px; }
+
+  .serving-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom: 12px;
+    border-bottom: 8px solid var(--cocoa);
+  }
+  .serving-row .s-name{ font-weight:700; font-size:.95rem; }
+  .serving-row .s-detail{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color: var(--cocoa-soft);
+  }
+
+  .cal-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 14px 0;
+    border-bottom: 4px solid var(--cocoa);
+  }
+  .cal-row .cal-label{
+    font-weight:700; font-size:1.02rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .cal-row .cal-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    font-size:1.85rem;
+    line-height:1;
+  }
+  .cal-value sub{ font-size:.62rem; font-weight:600; color:var(--cocoa-soft); }
+
+  .macro{
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .macro-top{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:.86rem;
+    margin-bottom:6px;
+  }
+  .macro-top .m-name{ font-weight:600; }
+  .macro-top .m-val{ font-family:'IBM Plex Mono', monospace; font-weight:600; }
+  .macro-bar-track{
+    height:7px; border-radius:5px;
+    background: var(--line);
+    overflow:hidden;
+  }
+  .macro-bar-fill{ height:100%; border-radius:5px; transition: width var(--dur) ease; }
+  #sugarBar{ background: var(--honey); }
+  #fatBar{ background: var(--berry); }
+  #proteinBar{ background: var(--sage); }
+
+  .taste-block{
+    padding-top: 18px;
+    display:flex; flex-direction:column; align-items:center;
+    border-bottom: 4px solid var(--cocoa);
+    padding-bottom: 14px;
+  }
+  .taste-title{
+    align-self:flex-start;
+    font-weight:700; font-size:.86rem;
+    display:flex; align-items:center; gap:8px;
+    margin-bottom: 6px;
+  }
+  .gauge-wrap{ width:190px; }
+  .gauge-readout{ text-align:center; margin-top:-8px; }
+  .gauge-score{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    font-size:1.5rem;
+  }
+  .gauge-tag{
+    font-size:.78rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .price-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-top:16px;
+  }
+  .price-row .p-label{ font-weight:600; font-size:.9rem; color: var(--cocoa-soft); }
+  .price-row .p-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    font-size:1.6rem;
+    color: var(--berry-deep);
+  }
+
+  .label-foot{
+    font-size:.7rem;
+    color: var(--cocoa-soft);
+    line-height:1.5;
+    padding: 14px 22px 0;
+    margin-top: -6px;
+  }
+
+  footer{
+    text-align:center;
+    padding: 30px 20px 46px;
+    font-size:.78rem;
+    color: var(--cocoa-soft);
+  }
+  footer strong{ color: var(--cocoa); }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background: rgba(46,29,20,0.55);
+    display:flex; align-items:center; justify-content:center;
+    padding: 24px;
+    z-index: 50;
+    opacity:0; pointer-events:none;
+    transition: opacity var(--dur) ease;
+  }
+  .modal-backdrop.open{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    background: var(--paper);
+    border-radius: 18px;
+    max-width: 440px;
+    width:100%;
+    max-height: 82vh;
+    overflow-y:auto;
+    padding: 26px 26px 24px;
+    transform: translateY(14px) scale(.98);
+    transition: transform var(--dur) ease;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.4);
+  }
+  .modal-backdrop.open .modal-card{ transform: translateY(0) scale(1); }
+  .modal-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+  .modal-head h4{
+    font-family:'Fraunces', serif;
+    font-size:1.2rem;
+    margin:0;
+    font-weight:600;
+  }
+  .modal-close{
+    width:30px; height:30px; border-radius:50%;
+    border:none; background: var(--oat);
+    color: var(--cocoa); font-size:1rem;
+    cursor:pointer; flex-shrink:0;
+  }
+  .modal-close:hover{ background: var(--honey); color: var(--paper); }
+  .modal-card p{
+    font-size:.9rem; line-height:1.6;
+    color: var(--cocoa-soft);
+    margin: 0 0 10px;
+  }
+  .modal-card ul{
+    margin: 0 0 12px; padding-left: 20px;
+    font-size:.88rem; color: var(--cocoa-soft); line-height:1.6;
+  }
+  .modal-card strong{ color: var(--cocoa); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="22" cy="22" r="21" stroke="#D8B77E" stroke-width="1.5"/>
+      <path d="M13 26c2-8 6-13 9-13s7 5 9 13" stroke="#D8B77E" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M12 26.5h20" stroke="#D8B77E" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M22 13v-3" stroke="#D8B77E" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="22" cy="8" r="1.6" fill="#D8B77E"/>
+    </svg>
+    <div class="brand-text">
+      <h1>EvryBake</h1>
+      <p>Great Bakes, For Everyone</p>
+    </div>
+  </div>
+  <div class="header-note">Every slice, made your way — with the sugar, fat, protein, calories and taste shown plainly, before you order.</div>
+</header>
+
+<section class="intro">
+  <h2>Build your cake, and see exactly what's in it.</h2>
+  <p>Move the sliders to adjust sugar, fat and protein powder to your liking. We'll show you how it changes the taste, the calories per serving, and the price — no hidden numbers, no surprises.</p>
+</section>
+
+<main class="app">
+
+  <!-- CUSTOMIZER PANEL -->
+  <div class="panel">
+    <div class="cake-select-row">
+      <button class="nav-btn" id="prevCakeButton" aria-label="Previous cake">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="cake-dropdown">
+        <select id="cakeDropdown" aria-label="Choose a cake"></select>
+      </div>
+      <button class="nav-btn" id="nextCakeButton" aria-label="Next cake">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cake-stage-wrap">
+      <div class="cake-stage" id="cakeStage"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="sugarSlider">Sugar</label>
+        <output id="sugarText">16g</output>
+      </div>
+      <input type="range" id="sugarSlider">
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="fatSlider">Fat</label>
+        <output id="fatText">20g</output>
+      </div>
+      <input type="range" id="fatSlider">
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="proteinSlider">Protein Powder</label>
+        <output id="proteinText">12g</output>
+      </div>
+      <input type="range" id="proteinSlider">
+    </div>
+
+    <div class="size-block">
+      <div class="size-head">
+        <span>Size</span>
+        <button class="info-dot" id="sizeInfo" aria-label="Size information">i</button>
+      </div>
+      <div class="size-grid" id="sizeGrid"></div>
+    </div>
+  </div>
+
+  <!-- TRANSPARENCY LABEL PANEL -->
+  <div class="label-panel">
+    <div class="label-band">
+      <h3 id="labelCakeName">Chocolate Cake</h3>
+      <span>Transparency Label</span>
+    </div>
+    <div class="label-body">
+      <div class="serving-row">
+        <span class="s-name">Serving Size</span>
+        <span class="s-detail" id="servingDetail">1 slice — Medium, serves 12–16</span>
+      </div>
+
+      <div class="cal-row">
+        <span class="cal-label">Calories <button class="info-dot" id="caloriesInfo" aria-label="Calories information">i</button></span>
+        <span class="cal-value" id="caloriesValue">375<sub> kcal</sub></span>
+      </div>
+
+      <div class="macro">
+        <div class="macro-top"><span class="m-name">Total Sugar</span><span class="m-val" id="sugarVal">16 g</span></div>
+        <div class="macro-bar-track"><div class="macro-bar-fill" id="sugarBar"></div></div>
+      </div>
+      <div class="macro">
+        <div class="macro-top"><span class="m-name">Total Fat</span><span class="m-val" id="fatVal">20 g</span></div>
+        <div class="macro-bar-track"><div class="macro-bar-fill" id="fatBar"></div></div>
+      </div>
+      <div class="macro" style="border-bottom:none;">
+        <div class="macro-top"><span class="m-name">Protein</span><span class="m-val" id="proteinVal">12 g</span></div>
+        <div class="macro-bar-track"><div class="macro-bar-fill" id="proteinBar"></div></div>
+      </div>
+
+      <div class="taste-block">
+        <div class="taste-title">Taste Estimate <button class="info-dot" id="tasteInfo" aria-label="Taste information">i</button></div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 128" id="gaugeSvg">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#963A3E"/>
+                <stop offset="50%" stop-color="#BE7F26"/>
+                <stop offset="100%" stop-color="#6E7F55"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="rgba(46,29,20,0.14)" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round"/>
+            <line id="gaugeNeedle" x1="110" y1="118" x2="110" y2="42" stroke="#2E1D14" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="110" cy="118" r="7" fill="#2E1D14"/>
+          </svg>
+          <div class="gauge-readout">
+            <div class="gauge-score" id="tasteScore">10/10</div>
+            <div class="gauge-tag" id="tasteTag" style="color:#4F5C3D;">Excellent</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="price-row">
+        <span class="p-label">Price</span>
+        <span class="p-value" id="priceValue">£18.99</span>
+      </div>
+    </div>
+    <p class="label-foot">Figures are estimates for guidance and update instantly as you adjust the recipe above.</p>
+  </div>
+
+</main>
+
+<footer>
+  <strong>EvryBake</strong> — Great Bakes, For Everyone. Nutrition and taste figures are estimates intended as a guide, not exact values.
+</footer>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h4 id="modalTitle">Title</h4>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const SIZES = {
+  small:  { label:"Small",       diameter:'6"',  serves:"8–12"  },
+  medium: { label:"Medium",      diameter:'7"',  serves:"12–16" },
+  large:  { label:"Large",       diameter:'8"',  serves:"18–22" },
+  xl:     { label:"Extra Large", diameter:'10"', serves:"26–30" }
+};
+
+const CAKES = [
+  { code:"ch", name:"Chocolate Cake", baseCalories:83,
+    ranges:{ sugar:{min:5,max:16,default:16}, fat:{min:10,max:20,default:20}, protein:{min:0,max:12,default:12} },
+    prices:{ small:14.99, medium:18.99, large:24.99, xl:29.99 },
+    palette:{ crumb:"#4A2C1D", icing:"#6E3B22", layer:"#2E1810", garnish:"shavings", gA:"#241209", gB:"#3D2210" } },
+
+  { code:"le", name:"Lemon Cake", baseCalories:56,
+    ranges:{ sugar:{min:6,max:18,default:18}, fat:{min:6,max:14,default:14}, protein:{min:0,max:8,default:8} },
+    prices:{ small:13.99, medium:17.99, large:23.99, xl:27.99 },
+    palette:{ crumb:"#F2D970", icing:"#FBF3D2", layer:"#E8C24A", garnish:"slice", gA:"#F5E36B", gB:"#FFFDF7" } },
+
+  { code:"vi", name:"Victoria Sponge Cake", baseCalories:72,
+    ranges:{ sugar:{min:5,max:16,default:16}, fat:{min:8,max:18,default:18}, protein:{min:0,max:10,default:10} },
+    prices:{ small:12.99, medium:16.99, large:21.99, xl:25.99 },
+    palette:{ crumb:"#F3D9A0", icing:"#FFFBF2", layer:"#9C2B33", garnish:"dust", gA:"#FFFFFF", gB:"#9C2B33" } },
+
+  { code:"re", name:"Red Velvet Cake", baseCalories:78,
+    ranges:{ sugar:{min:5,max:17,default:17}, fat:{min:8,max:18,default:18}, protein:{min:0,max:10,default:10} },
+    prices:{ small:13.99, medium:17.99, large:23.99, xl:28.99 },
+    palette:{ crumb:"#7C1F2B", icing:"#FFFDF9", layer:"#5C121C", garnish:"crumble", gA:"#7C1F2B", gB:"#5C121C" } },
+
+  { code:"ca", name:"Carrot Cake", baseCalories:70,
+    ranges:{ sugar:{min:6,max:18,default:18}, fat:{min:8,max:18,default:18}, protein:{min:0,max:10,default:10} },
+    prices:{ small:13.99, medium:17.99, large:23.99, xl:28.99 },
+    palette:{ crumb:"#C97C33", icing:"#FFF6E2", layer:"#9C5B22", garnish:"crumble", gA:"#E08A2E", gB:"#7A5334" } },
+
+  { code:"bl", name:"Black Forest Cake", baseCalories:80,
+    ranges:{ sugar:{min:8,max:20,default:20}, fat:{min:8,max:18,default:18}, protein:{min:0,max:8,default:8} },
+    prices:{ small:14.99, medium:19.99, large:25.99, xl:30.99 },
+    palette:{ crumb:"#3B2418", icing:"#FFFDF9", layer:"#241309", garnish:"cherry", gA:"#8C1F2B", gB:"#241309" } },
+
+  { code:"pi", name:"Pistachio Cake", baseCalories:78,
+    ranges:{ sugar:{min:5,max:16,default:16}, fat:{min:10,max:20,default:20}, protein:{min:0,max:8,default:8} },
+    prices:{ small:15.99, medium:19.99, large:25.99, xl:31.99 },
+    palette:{ crumb:"#A9C171", icing:"#F5F1DF", layer:"#7C9450", garnish:"crumble", gA:"#8FA85C", gB:"#5C7038" } },
+
+  { code:"co", name:"Coffee & Walnut Cake", baseCalories:76,
+    ranges:{ sugar:{min:5,max:16,default:16}, fat:{min:8,max:18,default:18}, protein:{min:0,max:8,default:8} },
+    prices:{ small:13.99, medium:17.99, large:23.99, xl:28.99 },
+    palette:{ crumb:"#6B4A32", icing:"#E9D9BE", layer:"#4A3220", garnish:"walnut", gA:"#8A6642", gB:"#4A3220" } },
+
+  { code:"bi", name:"Biscoff Cake", baseCalories:77,
+    ranges:{ sugar:{min:8,max:20,default:20}, fat:{min:10,max:20,default:20}, protein:{min:0,max:8,default:8} },
+    prices:{ small:15.99, medium:19.99, large:25.99, xl:30.99 },
+    palette:{ crumb:"#8B5A2B", icing:"#CC8E49", layer:"#6E4620", garnish:"biscuit", gA:"#B87A3B", gB:"#6E4620" } },
+
+  { code:"st", name:"Strawberry Cake", baseCalories:80,
+    ranges:{ sugar:{min:6,max:18,default:18}, fat:{min:6,max:14,default:14}, protein:{min:0,max:8,default:8} },
+    prices:{ small:13.99, medium:17.99, large:23.99, xl:28.99 },
+    palette:{ crumb:"#F7D3D9", icing:"#FFFDF9", layer:"#D33A4A", garnish:"slice2", gA:"#E7495A", gB:"#FFFFFF" } }
+];
+
+/* ============ STATE ============ */
+let currentCakeIndex = 0;
+let currentSize = "medium";
+let currentTaste = 10;
+
+/* ============ CAKE ILLUSTRATION ============ */
+function garnishSVG(style, gA, gB){
+  switch(style){
+    case "shavings":
+      return `<g>
+        <path d="M96 74c6-10 18-14 24-8s-2 16-10 18-20-2-14-10z" fill="${gA}"/>
+        <path d="M126 70c5-8 15-11 20-6s-2 13-9 15-17-2-11-9z" fill="${gB}"/>
+        <path d="M108 66c4-7 12-9 16-5s-1 11-7 12-13-2-9-7z" fill="${gA}"/>
+      </g>`;
+    case "slice":
+      return `<g>
+        <circle cx="115" cy="74" r="17" fill="#FFFDEE" stroke="${gA}" stroke-width="3"/>
+        <circle cx="115" cy="74" r="17" fill="none" stroke="${gA}" stroke-width="1" opacity=".5"/>
+        <g stroke="${gA}" stroke-width="1.4" opacity=".85">
+          <line x1="115" y1="60" x2="115" y2="88"/>
+          <line x1="101" y1="74" x2="129" y2="74"/>
+          <line x1="105" y1="64" x2="125" y2="84"/>
+          <line x1="125" y1="64" x2="105" y2="84"/>
+        </g>
+      </g>`;
+    case "slice2":
+      return `<g>
+        <path d="M100 90 C100 66 130 66 130 90 Z" fill="${gB}" stroke="${gA}" stroke-width="3"/>
+        <circle cx="110" cy="80" r="1.6" fill="${gA}"/>
+        <circle cx="120" cy="82" r="1.6" fill="${gA}"/>
+        <circle cx="115" cy="72" r="1.6" fill="${gA}"/>
+        <circle cx="108" cy="70" r="1.6" fill="${gA}"/>
+        <circle cx="122" cy="70" r="1.6" fill="${gA}"/>
+      </g>`;
+    case "cherry":
+      return `<g>
+        <circle cx="100" cy="78" r="8" fill="${gA}"/>
+        <circle cx="122" cy="74" r="8" fill="${gA}"/>
+        <circle cx="111" cy="84" r="8" fill="${gA}"/>
+        <path d="M100 70 L106 56" stroke="${gB}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M122 66 L128 54" stroke="${gB}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M96 60c8-10 20-8 24 0" fill="none" stroke="${gB}" stroke-width="3" stroke-linecap="round"/>
+      </g>`;
+    case "walnut":
+      return `<g>
+        <ellipse cx="102" cy="78" rx="9" ry="6" fill="${gA}"/>
+        <ellipse cx="120" cy="76" rx="9" ry="6" fill="${gA}"/>
+        <ellipse cx="111" cy="86" rx="8" ry="5.5" fill="${gB}"/>
+        <path d="M98 78 q4-4 8 0" stroke="${gB}" stroke-width="1" fill="none"/>
+        <path d="M116 76 q4-4 8 0" stroke="${gB}" stroke-width="1" fill="none"/>
+      </g>`;
+    case "biscuit":
+      return `<g>
+        <circle cx="115" cy="76" r="15" fill="${gA}" stroke="${gB}" stroke-width="2"/>
+        <circle cx="108" cy="70" r="1.6" fill="${gB}"/>
+        <circle cx="122" cy="72" r="1.6" fill="${gB}"/>
+        <circle cx="115" cy="80" r="1.6" fill="${gB}"/>
+        <circle cx="106" cy="82" r="1.6" fill="${gB}"/>
+        <circle cx="123" cy="83" r="1.6" fill="${gB}"/>
+      </g>`;
+    case "dust":
+      return `<g fill="${gA}" opacity=".9">
+        <circle cx="98" cy="66" r="1.6"/><circle cx="106" cy="60" r="1.6"/><circle cx="115" cy="64" r="1.6"/>
+        <circle cx="123" cy="59" r="1.6"/><circle cx="131" cy="66" r="1.6"/><circle cx="110" cy="70" r="1.6"/>
+        <circle cx="120" cy="70" r="1.6"/><circle cx="103" cy="72" r="1.6"/><circle cx="128" cy="73" r="1.6"/>
+      </g>`;
+    case "crumble":
+    default:
+      return `<g fill="${gA}">
+        <circle cx="100" cy="68" r="2.4"/><circle cx="108" cy="62" r="2"/><circle cx="117" cy="66" r="2.6"/>
+        <circle cx="126" cy="61" r="2"/><circle cx="130" cy="70" r="2.3"/><circle cx="112" cy="72" r="1.8" fill="${gB}"/>
+        <circle cx="121" cy="73" r="2" fill="${gB}"/><circle cx="105" cy="74" r="1.8" fill="${gB}"/>
+      </g>`;
+  }
+}
+
+function buildCakeSVG(cake){
+  const p = cake.palette;
+  return `
+  <svg viewBox="0 0 230 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${cake.name} illustration">
+    <ellipse cx="115" cy="182" rx="88" ry="13" fill="#2E1D14" opacity=".12"/>
+    <ellipse cx="115" cy="176" rx="82" ry="12" fill="#FFFDF7" stroke="#2E1D14" stroke-opacity=".18" stroke-width="1.5"/>
+
+    <rect x="45" y="112" width="140" height="66" rx="12" fill="${p.icing}"/>
+    <rect x="45" y="140" width="140" height="9" fill="${p.layer}" opacity=".55"/>
+    <path d="M45 118 q17 10 35 0 t35 0 t35 0 t35 0 v-6 h-140 z" fill="${p.icing}"/>
+
+    <rect x="72" y="62" width="86" height="54" rx="11" fill="${p.icing}"/>
+    <rect x="72" y="84" width="86" height="7" fill="${p.layer}" opacity=".55"/>
+    <path d="M72 67 q12 8 25 0 t25 0 t25 0 t25 0 v-6 h-86 z" fill="${p.icing}"/>
+
+    ${garnishSVG(p.garnish, p.gA, p.gB)}
+  </svg>`;
+}
+
+/* ============ HELPERS ============ */
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+function normalize(v,min,max){ if(max===min) return 0; return (v-min)/(max-min); }
+
+function calcTaste(cake, sugar, fat, protein){
+  const sugarNorm = clamp(normalize(sugar, cake.ranges.sugar.min, 11), 0, 1);
+  const fatNorm = clamp(normalize(fat, cake.ranges.fat.min, 13), 0, 1);
+  const proteinNorm = clamp(normalize(protein, 0, cake.ranges.protein.max), 0, 1);
+
+  const flavour = (1.3*sugarNorm + 1.0*fatNorm + 0.4*Math.sqrt(sugarNorm*fatNorm)) / 2.7;
+  const proteinScale = 1 - 0.9*flavour;
+  const proteinPenalty = 2.8*proteinNorm*proteinScale;
+
+  let tasteRaw = 3 + 7*flavour - proteinPenalty;
+  let taste = Math.round(tasteRaw);
+  return clamp(taste, 3, 10);
+}
+
+function tasteTag(taste){
+  if(taste<=2) return {tag:"Poor", color:"#732A2D"};
+  if(taste<=4) return {tag:"Fine", color:"#93611C"};
+  if(taste<=6) return {tag:"Good", color:"#BE7F26"};
+  if(taste<=8) return {tag:"Great", color:"#6E7F55"};
+  return {tag:"Excellent", color:"#4F5C3D"};
+}
+
+/* ============ DOM REFS ============ */
+const el = id => document.getElementById(id);
+const dropdown = el("cakeDropdown");
+const stage = el("cakeStage");
+const sugarSlider = el("sugarSlider"), fatSlider = el("fatSlider"), proteinSlider = el("proteinSlider");
+const sugarText = el("sugarText"), fatText = el("fatText"), proteinText = el("proteinText");
+
+/* ============ INIT DROPDOWN ============ */
+CAKES.forEach((c,i)=>{
+  const opt = document.createElement("option");
+  opt.value = c.code; opt.textContent = c.name;
+  dropdown.appendChild(opt);
+});
+
+/* ============ INIT SIZE BUTTONS ============ */
+const sizeGrid = el("sizeGrid");
+Object.entries(SIZES).forEach(([key, s])=>{
+  const btn = document.createElement("button");
+  btn.className = "size-btn" + (key===currentSize ? " active" : "");
+  btn.id = "size-"+key;
+  btn.innerHTML = `<span class="s-label">${s.label}</span><span class="s-sub">${s.diameter} · ${s.serves}</span>`;
+  btn.addEventListener("click", ()=>{
+    currentSize = key;
+    document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    updateAll();
+  });
+  sizeGrid.appendChild(btn);
+});
+
+/* ============ CAKE SWITCHING ============ */
+function renderStage(cake){ stage.innerHTML = buildCakeSVG(cake); }
+
+function applyCakeRanges(cake){
+  [ [sugarSlider, cake.ranges.sugar], [fatSlider, cake.ranges.fat], [proteinSlider, cake.ranges.protein] ]
+    .forEach(([slider, range])=>{
+      slider.min = range.min; slider.max = range.max; slider.step = 1;
+      slider.value = clamp(range.default, range.min, range.max);
+    });
+}
+
+function goToCake(index, direction){
+  currentCakeIndex = (index + CAKES.length) % CAKES.length;
+  const cake = CAKES[currentCakeIndex];
+
+  stage.style.opacity = "0";
+  stage.style.transform = direction >= 0 ? "translateX(18px)" : "translateX(-18px)";
+
+  setTimeout(()=>{
+    renderStage(cake);
+    stage.style.transform = direction >= 0 ? "translateX(-18px)" : "translateX(18px)";
+    requestAnimationFrame(()=>{
+      stage.style.transform = "translateX(0)";
+      stage.style.opacity = "1";
+    });
+  }, 220);
+
+  applyCakeRanges(cake);
+  dropdown.value = cake.code;
+  updateAll();
+}
+
+el("prevCakeButton").addEventListener("click", ()=> goToCake(currentCakeIndex-1, -1));
+el("nextCakeButton").addEventListener("click", ()=> goToCake(currentCakeIndex+1, 1));
+dropdown.addEventListener("change", ()=>{
+  const idx = CAKES.findIndex(c=>c.code===dropdown.value);
+  if(idx===-1 || idx===currentCakeIndex) return;
+  goToCake(idx, idx > currentCakeIndex ? 1 : -1);
+});
+
+[sugarSlider, fatSlider, proteinSlider].forEach(s=> s.addEventListener("input", updateAll));
+
+/* ============ MAIN UPDATE ============ */
+function updateAll(){
+  const cake = CAKES[currentCakeIndex];
+  const sugar = Number(sugarSlider.value);
+  const fat = Number(fatSlider.value);
+  const protein = Number(proteinSlider.value);
+
+  sugarText.textContent = `${sugar}g`;
+  fatText.textContent = `${fat}g`;
+  proteinText.textContent = `${protein}g`;
+
+  el("labelCakeName").textContent = cake.name;
+
+  const sizeInfo = SIZES[currentSize];
+  el("servingDetail").textContent = `1 slice — ${sizeInfo.label}, serves ${sizeInfo.serves}`;
+
+  const calories = Math.round(cake.baseCalories + protein*4 + sugar*4 + fat*9);
+  el("caloriesValue").innerHTML = `${calories}<sub> kcal</sub>`;
+
+  el("sugarVal").textContent = `${sugar} g`;
+  el("fatVal").textContent = `${fat} g`;
+  el("proteinVal").textContent = `${protein} g`;
+  el("sugarBar").style.width = `${clamp(normalize(sugar,0,cake.ranges.sugar.max)*100,6,100)}%`;
+  el("fatBar").style.width = `${clamp(normalize(fat,0,cake.ranges.fat.max)*100,6,100)}%`;
+  el("proteinBar").style.width = `${cake.ranges.protein.max===0?0:clamp(normalize(protein,0,cake.ranges.protein.max)*100,protein>0?6:0,100)}%`;
+
+  const taste = calcTaste(cake, sugar, fat, protein);
+  currentTaste = taste;
+  const {tag, color} = tasteTag(taste);
+  el("tasteScore").textContent = `${taste}/10`;
+  el("tasteTag").textContent = tag;
+  el("tasteTag").style.color = color;
+
+  const frac = taste/10;
+  const arcLen = Math.PI * 90;
+  const arc = el("gaugeArc");
+  arc.style.strokeDasharray = `${arcLen}`;
+  arc.style.strokeDashoffset = `${arcLen * (1-frac)}`;
+  const angle = -90 + frac*180;
+  el("gaugeNeedle").setAttribute("transform", `rotate(${angle} 110 118)`);
+
+  const price = cake.prices[currentSize] ?? cake.prices.medium;
+  el("priceValue").textContent = `£${price.toFixed(2)}`;
+}
+
+/* ============ MODALS ============ */
+const modalBackdrop = el("modalBackdrop");
+const modalTitle = el("modalTitle");
+const modalBody = el("modalBody");
+
+function openModal(title, html){
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  modalBackdrop.classList.add("open");
+}
+function closeModal(){ modalBackdrop.classList.remove("open"); }
+
+el("modalClose").addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", e=>{ if(e.target===modalBackdrop) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+
+el("caloriesInfo").addEventListener("click", ()=> openModal("About the calories", `
+  <p>The calories shown represent the calories per serving. This is calculated using a base calorie value, which varies for each cake, with additional calories added based on your selected amounts of sugar, fat, and protein powder.</p>
+  <ul>
+    <li><strong>1g sugar</strong> = 4 calories</li>
+    <li><strong>1g fat</strong> = 9 calories</li>
+    <li><strong>1g protein</strong> = 4 calories</li>
+  </ul>
+  <p>The average adult needs around <strong>2,000 kcal</strong> a day.</p>
+`));
+
+el("sizeInfo").addEventListener("click", ()=> openModal("About the sizes", `
+  <p><strong>Small</strong> — 6 inch diameter, serves 8–12.</p>
+  <p><strong>Medium</strong> — 7 inch diameter, serves 12–16.</p>
+  <p><strong>Large</strong> — 8 inch diameter, serves 18–22.</p>
+  <p><strong>Extra Large</strong> — 10 inch diameter, serves 26–30.</p>
+  <p>Servings vary depending on the size of the slice.</p>
+`));
+
+el("tasteInfo").addEventListener("click", ()=> openModal("About the taste estimate", `
+  <p>The taste level shown has been calculated through a formula that's been corrected and iterated several times through trial and error. At higher amounts of sugar and fat, a couple of extra grams either side doesn't make much difference — but at lower amounts, that same change has a much bigger impact.</p>
+  <p>The ranges allowed for each cake differ depending on what the chemistry of the cake will allow — some cakes can't take as much protein powder as others, and some need more sugar and/or fat.</p>
+  <p>Everyone's tastes are different, so this is a guideline and won't be fully accurate for everyone — but it'll give you a general idea of what the cake will taste like.</p>
+`));
+
+/* ============ START ============ */
+renderStage(CAKES[currentCakeIndex]);
+applyCakeRanges(CAKES[currentCakeIndex]);
+dropdown.value = CAKES[currentCakeIndex].code;
+updateAll();
+</script>
+</body>
+</html>
